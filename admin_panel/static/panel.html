@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoProblemVPN Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i data-lucide="shield"></i></div>
+        <div>
+          <span class="brand-text">NoProblemVPN</span>
+          <span class="brand-sub">Панель управления</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-section="section-dashboard"><i data-lucide="layout-dashboard"></i> Обзор</button>
+        <button class="nav-item" data-section="section-users"><i data-lucide="users"></i> Пользователи</button>
+        <button class="nav-item" data-section="section-marketing"><i data-lucide="megaphone"></i> Маркетинг</button>
+        <button class="nav-item" data-section="section-settings"><i data-lucide="settings"></i> Настройки</button>
+        <button class="nav-item" data-section="section-profile"><i data-lucide="lock"></i> Безопасность</button>
+        <button class="nav-item" data-section="section-audit"><i data-lucide="scroll-text"></i> Журнал</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-chip"><span class="dot"></span><span id="admin-name">—</span></div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" style="width:100%"><i data-lucide="log-out"></i> Выйти</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Dashboard -->
+      <section id="section-dashboard" class="section active">
+        <div class="page-header">
+          <h1>Обзор</h1>
+          <p>Ключевые метрики и динамика за 14 дней</p>
+        </div>
+        <div class="metrics-grid" id="dashboard-metrics"></div>
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-title"><i data-lucide="trending-up"></i> Регистрации</div>
+            <canvas id="chart-registrations"></canvas>
+          </div>
+          <div class="card chart-card">
+            <div class="card-title"><i data-lucide="wallet"></i> Выручка (оплаченные)</div>
+            <canvas id="chart-revenue"></canvas>
+          </div>
+          <div class="card chart-card">
+            <div class="card-title"><i data-lucide="pie-chart"></i> Типы платежей (30 дн.)</div>
+            <canvas id="chart-payments"></canvas>
+          </div>
+          <div class="card chart-card">
+            <div class="card-title"><i data-lucide="wifi"></i> Подписки</div>
+            <canvas id="chart-subs"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users list -->
+      <section id="section-users" class="section">
+        <div class="page-header"><h1>Пользователи</h1><p>Поиск и управление</p></div>
+        <div class="toolbar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input id="users-search" type="search" placeholder="ID, имя, @username…">
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Имя</th><th>Username</th><th>Баланс</th><th>Роль</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- User detail -->
+      <section id="section-user-detail" class="section">
+        <button id="back-users" class="btn btn-ghost btn-sm" style="margin-bottom:1rem"><i data-lucide="arrow-left"></i> К списку</button>
+        <div class="user-hero" id="user-hero"></div>
+        <div class="tabs" id="user-tabs">
+          <button class="tab active" data-tab="profile">Профиль</button>
+          <button class="tab" data-tab="subs">Подписки</button>
+          <button class="tab" data-tab="orders">Платежи</button>
+        </div>
+        <div id="tab-profile" class="tab-panel active">
+          <div class="card">
+            <form id="user-edit-form" class="user-form-grid">
+              <input type="hidden" id="edit-user-id">
+              <div class="form-group"><label>Роль</label>
+                <select id="edit-role" class="select-role">
+                  <option value="user">Пользователь</option>
+                  <option value="admin">Администратор</option>
+                  <option value="owner">Главный администратор</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Баланс (₽)</label><input id="edit-balance" type="number" min="0" step="1"></div>
+              <div class="form-group"><label>Реф. процент (%)</label><input id="edit-referral" type="number" min="0" max="100" step="1"></div>
+              <div class="form-group"><label>Имя</label><input id="edit-fullname" type="text"></div>
+              <div class="form-group"><label>Username</label><input id="edit-username" type="text" placeholder="без @"></div>
+              <div class="form-group form-span-2">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="edit-banned">
+                  <span>Заблокирован (не сможет пользоваться ботом)</span>
+                </label>
+              </div>
+              <div class="form-group form-span-2 form-actions" style="margin:0;padding:0;border:none">
+                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Сохранить</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="tab-subs" class="tab-panel">
+          <div id="user-subs-list"></div>
+        </div>
+        <div id="tab-orders" class="tab-panel">
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Заказ</th><th>Тип</th><th>Сумма</th><th>Статус</th><th>Дата</th></tr></thead>
+              <tbody id="user-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Marketing -->
+      <section id="section-marketing" class="section">
+        <div class="page-header"><h1>Маркетинг</h1><p>Промокоды и рассылки</p></div>
+        <div class="metrics-grid" id="referral-metrics" style="margin-bottom:1.5rem"></div>
+
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title"><i data-lucide="ticket"></i> Создать промокод</div>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem">Один пользователь может активировать только один промокод за всё время. Лимит активаций и срок действия — на весь код.</p>
+          <div class="promo-type-tabs">
+            <button type="button" class="promo-type-btn active" data-type="balance">На баланс</button>
+            <button type="button" class="promo-type-btn" data-type="discount">Скидка</button>
+          </div>
+          <form id="promo-form" class="form-grid">
+            <div class="form-group"><label>Код</label><input name="code" required placeholder="SUMMER2025" style="text-transform:uppercase"></div>
+            <div class="form-group promo-field-balance"><label>Сумма на баланс (₽)</label><input name="balance_amount" type="number" min="0" value="100"></div>
+            <div class="form-group promo-field-discount hidden"><label>Скидка %</label><input name="discount_percent" type="number" min="0" value="0"></div>
+            <div class="form-group promo-field-discount hidden"><label>Скидка ₽</label><input name="discount_amount" type="number" min="0" value="0"></div>
+            <div class="form-group"><label>Макс. активаций</label><input name="max_activations" type="number" placeholder="∞"></div>
+            <div class="form-group"><label>Действует до</label><input name="expires_at" type="datetime-local"></div>
+            <div class="form-group" style="display:flex;align-items:flex-end">
+              <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i> Создать</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title"><i data-lucide="list"></i> Промокоды</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Код</th><th>Тип</th><th>Награда</th><th>Активации</th><th>Срок</th><th>Статус</th><th></th></tr></thead>
+              <tbody id="promos-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i data-lucide="send"></i> Рассылка</div>
+          <form id="broadcast-form">
+            <div class="broadcast-area">
+              <div class="form-group"><label>Текст (HTML)</label><textarea id="broadcast-text" required placeholder="<b>Привет!</b> Новости…"></textarea></div>
+            </div>
+            <div class="broadcast-footer">
+              <span style="font-size:0.8rem;color:var(--muted)">Сообщение уйдёт всем пользователям бота</span>
+              <button type="submit" class="btn btn-primary"><i data-lucide="radio"></i> Запустить рассылку</button>
+            </div>
+          </form>
+          <div class="table-wrap" style="margin-top:1.25rem">
+            <table>
+              <thead><tr><th>#</th><th>Статус</th><th>Прогресс</th><th>Дата</th></tr></thead>
+              <tbody id="broadcasts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="section-settings" class="section">
+        <div class="page-header"><h1>Настройки бота</h1></div>
+        <form id="settings-form">
+          <div class="grid-2" style="margin-bottom:1rem">
+            <div class="card">
+              <div class="card-title"><i data-lucide="bot"></i> Режим бота</div>
+              <div class="setting-switch-list">
+                <label class="setting-switch-item checkbox-row">
+                  <input type="checkbox" id="setting-autobuyer">
+                  <span>
+                    <strong>Автопокупатель</strong>
+                    <span class="hint">Автоматическое продление подписки с баланса</span>
+                  </span>
+                </label>
+                <label class="setting-switch-item checkbox-row">
+                  <input type="checkbox" id="setting-techwork">
+                  <span>
+                    <strong>Технические работы</strong>
+                    <span class="hint">Ограничить доступ пользователей к сервису</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><i data-lucide="percent"></i> Скидка и устройства</div>
+              <div class="form-group"><label>Общая скидка на тарифы (%)</label><input id="price-discount" type="number" min="0" max="100" step="1" placeholder="0"></div>
+              <div class="form-group"><label>Доп. устройство (₽)</label><input id="price-device" type="number" min="0"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-title"><i data-lucide="tags"></i> Цены подписок</div>
+            <div class="price-grid">
+              <div class="form-group"><label>1 месяц (₽)</label><input id="price-mount-1" type="number" min="0"></div>
+              <div class="form-group"><label>3 месяца (₽)</label><input id="price-mount-3" type="number" min="0"></div>
+              <div class="form-group"><label>6 месяцев (₽)</label><input id="price-mount-6" type="number" min="0"></div>
+              <div class="form-group"><label>12 месяцев (₽)</label><input id="price-mount-12" type="number" min="0"></div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Сохранить настройки</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Profile -->
+      <section id="section-profile" class="section">
+        <div class="page-header"><h1>Безопасность</h1></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><i data-lucide="key"></i> Смена пароля</div>
+            <form id="password-form" class="profile-form-stack">
+              <div class="form-group"><label>Текущий пароль</label><input name="current" type="password" required autocomplete="current-password"></div>
+              <div class="form-group"><label>Новый пароль</label><input name="new" type="password" minlength="8" required autocomplete="new-password"></div>
+              <button type="submit" class="btn btn-primary">Изменить пароль</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-title"><i data-lucide="smartphone"></i> 2FA — <span id="profile-2fa-status"></span></div>
+            <button id="btn-2fa-setup" class="btn btn-ghost btn-sm">Настроить</button>
+            <div id="totp-setup" class="hidden" style="margin-top:1rem;font-size:0.85rem">
+              <p>Секрет: <code id="totp-secret" style="font-family:var(--mono)"></code></p>
+              <p style="margin:0.5rem 0"><a id="totp-uri" href="#" target="_blank">Открыть в приложении</a></p>
+              <div class="form-group"><input id="totp-enable-code" placeholder="Код из приложения"></div>
+              <button id="btn-2fa-enable" type="button" class="btn btn-primary btn-sm">Включить</button>
+            </div>
+            <button id="btn-2fa-disable" type="button" class="btn btn-ghost btn-sm" style="margin-top:0.5rem">Отключить</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <div class="card-title" style="margin:0"><i data-lucide="monitor"></i> Сессии</div>
+            <button id="btn-revoke-all" class="btn btn-ghost btn-sm">Завершить все</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Сессия</th><th>IP</th><th>Создана</th><th></th></tr></thead>
+              <tbody id="sessions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audit -->
+      <section id="section-audit" class="section">
+        <div class="page-header"><h1>Журнал действий</h1></div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Время</th><th>Админ</th><th>Действие</th><th>Детали</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sub edit modal -->
+  <div id="sub-modal" class="modal-overlay">
+    <div class="modal">
+      <h3><i data-lucide="edit-3"></i> Редактировать подписку</h3>
+      <form id="sub-edit-form">
+        <input type="hidden" id="sub-edit-id">
+        <input type="hidden" id="sub-edit-user-id">
+        <div class="form-group"><label>Устройств</label><input id="sub-edit-devices" type="number" min="1"></div>
+        <div class="form-group"><label>Истекает</label><input id="sub-edit-expire" type="datetime-local"></div>
+        <div class="form-group"><label>Ссылка</label><input id="sub-edit-link" type="url"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="sub-modal-cancel">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-root"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/panel.js"></script>
+</body>
+</html>

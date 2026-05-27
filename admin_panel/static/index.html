@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — NoProblemVPN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-icon"><i data-lucide="shield"></i></div>
+        <div>
+          <span class="brand-text">NoProblemVPN</span>
+          <span class="brand-sub">Admin Panel</span>
+        </div>
+      </div>
+      <h1>Добро пожаловать</h1>
+      <p class="subtitle">Войдите для управления ботом</p>
+      <div id="login-alert" class="hidden" style="margin-bottom:1rem;padding:0.65rem;border-radius:8px;background:rgba(239,68,68,0.12);color:#f87171;font-size:0.85rem"></div>
+      <form id="login-form">
+        <div class="form-group" style="margin-bottom:1rem">
+          <label>Логин</label>
+          <input name="username" type="text" required autocomplete="username" placeholder="admin">
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label>Пароль</label>
+          <input name="password" type="password" required autocomplete="current-password">
+        </div>
+        <div id="totp-group" class="form-group hidden" style="margin-bottom:1rem">
+          <label>Код 2FA</label>
+          <input name="totp" type="text" inputmode="numeric" maxlength="8" placeholder="000000">
+        </div>
+        <div id="backup-group" class="form-group hidden" style="margin-bottom:1rem">
+          <label>Резервный код</label>
+          <input name="backup" type="text" placeholder="XXXX-XXXX">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.75rem">
+          <i data-lucide="log-in"></i> Войти
+        </button>
+      </form>
+    </div>
+  </div>
+  <div id="toast-root"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
